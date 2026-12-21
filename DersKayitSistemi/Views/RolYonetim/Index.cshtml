@@ -1,0 +1,60 @@
+﻿@model IEnumerable<DersKayitSistemi.Models.Kullanici>
+@{
+    ViewData["Title"] = "Kullanıcı ve Rol Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Kullanıcı ve Rol Yönetimi</h3>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Kullanıcı Adı</th>
+            <th>Mevcut Rol</th>
+            <th style="width: 280px;">Rol Ata / Değiştir</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var kullanici in Model)
+        {
+            <tr>
+                <td>@kullanici.AdSoyad</td>
+                <td>@kullanici.KullaniciAdi</td>
+                <td>
+                    <span class="badge @(kullanici.Rol?.RolAdi == "Ogretmen" || kullanici.Rol?.RolAdi == "Admin" ? "bg-primary" : "bg-secondary")">
+                        @(kullanici.Rol?.RolAdi ?? "Tanımsız")
+                    </span>
+                </td>
+                <td>
+                    @if (kullanici.Rol?.RolAdi == "Ogretmen" || kullanici.Rol?.RolAdi == "Admin")
+                    {
+                        <span class="text-muted small">Öğretmen rolü değiştirilemez</span>
+                    }
+                    else
+                    {
+                        <form asp-action="RolDegistir" method="post" class="d-flex gap-2">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="kullaniciId" value="@kullanici.Id" />
+                            <select name="rolId" class="form-select form-select-sm" asp-items="ViewBag.Roller">
+                                <option value="@kullanici.RolId" selected>Seçiniz (@kullanici.Rol?.RolAdi)</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-warning">Kaydet</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

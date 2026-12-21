@@ -1,0 +1,50 @@
+﻿@model IEnumerable<DersKayitSistemi.Models.Ders>
+@{
+    ViewData["Title"] = "Ders Listesi";
+}
+
+<h2>Ders Listesi</h2>
+
+@if (User.IsInRole("Ogretmen"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Yeni Ders Ekle</a>
+    </p>
+}
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Ders Kodu</th>
+            <th>Ders Adı</th>
+            <th>Ders Türü</th>
+            <th>Dönem</th>
+            <th>Kredi</th>
+            <th>Kontenjan</th>
+            @if (User.IsInRole("Ogretmen")) 
+            {
+                <th>İşlemler</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DersKodu</td>
+                <td>@item.DersAdi</td>
+                <td>@item.DersTur?.TurAdi</td>
+                <td>@item.Donem?.DonemAdi</td>
+                <td>@item.Kredi</td>
+                <td>@item.Kontenjan</td>
+                @if (User.IsInRole("Ogretmen"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>

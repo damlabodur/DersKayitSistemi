@@ -1,0 +1,21 @@
+﻿@model DersKayitSistemi.Models.Ders
+
+@{
+    ViewData["Title"] = "Dersi Sil";
+}
+
+<h3>Bu dersi silmek istediğinize emin misiniz?</h3>
+<hr />
+
+<div>
+    <p><strong>Ders Kodu:</strong> @Model.DersKodu</p>
+    <p><strong>Ders Adı:</strong> @Model.DersAdi</p>
+    <p><strong>Kredi:</strong> @Model.Kredi</p>
+    <p><strong>Kontenjan:</strong> @Model.Kontenjan</p>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

@@ -1,0 +1,166 @@
+﻿@model IEnumerable<DersKayitSistemi.Models.DersKayit>
+
+@{
+    ViewData["Title"] = "Ders Kayıt";
+    var dersler = ViewBag.Dersler as List<DersKayitSistemi.Models.Ders> ?? new();
+    var durumlar = ViewBag.Durumlar as List<DersKayitSistemi.Models.Durum> ?? new();
+}
+
+<h2>Ders Kayıt</h2>
+<p>Öğrenci: <strong>@ViewBag.OgrenciAdi</strong> | Toplam AKTS: <strong>@ViewBag.ToplamAkts / 30</strong></p>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+<form asp-action="Ekle" method="post" class="mb-4 d-flex gap-2">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+    <select name="dersId" class="form-select w-auto" required>
+        @foreach (var ders in dersler)
+        {
+            <option value="@ders.Id">@ders.DersAdi (@ders.Kredi AKTS)</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">Ders Ekle</button>
+</form>
+
+<form asp-action="Index" method="get" class="card card-body bg-light mb-3">
+    <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label mb-1">Ders Ara</label>
+            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Ders adı veya kodu..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label mb-1">Durum</label>
+            <select name="durumId" class="form-select form-select-sm">
+                <option value="">Tümü</option>
+                @foreach (var d in durumlar)
+                {
+                    if (ViewBag.SeciliDurumId != null && (int)ViewBag.SeciliDurumId == d.Id)
+                    {
+                        <option value="@d.Id" selected>@d.DurumAdi</option>
+                    }
+                    else
+                    {
+                        <option value="@d.Id">@d.DurumAdi</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label mb-1">Başlangıç Tarihi</label>
+            <input type="date" name="baslangicTarihi" value="@ViewBag.BaslangicTarihi" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label mb-1">Bitiş Tarihi</label>
+            <input type="date" name="bitisTarihi" value="@ViewBag.BitisTarihi" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-sm btn-secondary w-100">Filtrele</button>
+            <a asp-action="Index" asp-route-ogrenciAdi="@ViewBag.OgrenciAdi" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted mb-2">Toplam <strong>@Model.Count()</strong> kayıt listeleniyor.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">Aradığınız kriterlere uygun kayıt bulunamadı.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Ders</th>
+                <th>Kredi</th>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Ders?.DersAdi</td>
+                    <td>@item.Ders?.Kredi</td>
+                    <td>@item.KayitTarihi.ToShortDateString()</td>
+                    <td>
+                        @if (item.Durum != null)
+                        {
+                            <span class="badge @item.Durum.RenkSinifi">@item.Durum.DurumAdi</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(item.Aciklama))
+                        {
+                            <div class="text-danger small mt-1">@item.Aciklama</div>
+                        }
+                    </td>
+                    <td>
+                        @if (item.Durum?.DurumAdi != "Onaylandı")
+                        {
+                            <form asp-action="Sil" method="post" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+                                <button type="submit" class="btn btn-sm btn-danger">Bırak</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="BelgeYukle" method="post" enctype="multipart/form-data" class="d-flex gap-1 align-items-center mb-2">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="dersKayitId" value="@item.Id" />
+                                <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+                                <input type="file" name="dosya" accept=".pdf,.docx,.xlsx,.jpg,.png" class="form-control form-control-sm" required />
+                                <button type="submit" class="btn btn-sm btn-success">Belge Yükle</button>
+                            </form>
+
+                            @if (item.Belgeler != null && item.Belgeler.Any())
+                            {
+                                <table class="table table-sm table-bordered mb-0">
+                                    <tbody>
+                                        @foreach (var belge in item.Belgeler)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <a href="@belge.DosyaYolu" target="_blank">@belge.OrijinalDosyaAdi</a>
+                                                </td>
+                                                <td>
+                                                    <form asp-action="BelgeGuncelle" method="post" enctype="multipart/form-data" class="d-flex gap-1">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="belgeId" value="@belge.Id" />
+                                                        <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+                                                        <input type="file" name="dosya" accept=".pdf,.docx,.xlsx,.jpg,.png" class="form-control form-control-sm" required />
+                                                        <button type="submit" class="btn btn-sm btn-warning">Düzenle</button>
+                                                    </form>
+                                                </td>
+                                                <td>
+                                                    <form asp-action="BelgeSil" method="post" style="display:inline;">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="belgeId" value="@belge.Id" />
+                                                        <input type="hidden" name="ogrenciAdi" value="@ViewBag.OgrenciAdi" />
+                                                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

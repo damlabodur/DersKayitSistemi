@@ -1,0 +1,140 @@
+﻿@model DersKayitSistemi.Models.AnaSayfaOzetModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    bool ogretmenMi = User.IsInRole("Ogretmen") || User.IsInRole("Admin");
+}
+
+<div class="p-4 mb-4 bg-light border rounded">
+    <span class="badge bg-primary mb-2">@Model.Rol</span>
+    <h2>Üniversite Ders Kayıt ve Kredi Kotası Sistemi</h2>
+    <p class="text-muted">
+        Hoş geldin @Model.KullaniciAdi. Bu sistem üzerinden 30 AKTS sınırını geçmeden ders başvurusu yapabilir, onaylanan derslerine belge ekleyebilirsin.
+    </p>
+    <a asp-controller="Kayit" asp-action="Index" class="btn btn-primary">Ders Kayıtlarım</a>
+    @if (ogretmenMi)
+    {
+        <a asp-controller="Kayit" asp-action="Yonetim" class="btn btn-success ms-1">Başvuruları Yönet</a>
+    }
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Toplam Başvuru</h6>
+                <h3>@Model.ToplamBasvuruSayisi</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Onaylanan</h6>
+                <h3 class="text-success">@Model.OnaylananSayisi</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Bekleyen</h6>
+                <h3 class="text-warning">@Model.BekleyenSayisi</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Yüklenen Belge</h6>
+                <h3 class="text-info">@Model.ToplamBelgeSayisi</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3">Hızlı Menü</h5>
+<div class="row mb-4">
+    <div class="col-md-4 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Ders Kayıt İşlemleri</h5>
+                <p class="card-text text-muted">Ders seçimi yapabilir, kayıtlarını listeleyebilir ve belgelerini yükleyebilirsin.</p>
+                <a asp-controller="Kayit" asp-action="Index" class="btn btn-primary btn-sm">Listeye Git</a>
+                <a asp-controller="Kayit" asp-action="Ekle" class="btn btn-outline-primary btn-sm">Yeni Ders Ekle</a>
+            </div>
+        </div>
+    </div>
+
+    @if (ogretmenMi)
+    {
+        <div class="col-md-4 mb-2">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Başvuru Yönetimi</h5>
+                    <p class="card-text text-muted">Öğrenci başvurularını onaylayabilir, Excel ve PDF raporlarını alabilirsin.</p>
+                    <a asp-controller="Kayit" asp-action="Yonetim" class="btn btn-success btn-sm">Yönetim Paneli</a>
+                    <a asp-controller="Kayit" asp-action="ExcelIndir" class="btn btn-outline-success btn-sm">Excel İndir</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-2">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Rol Yönetimi</h5>
+                    <p class="card-text text-muted">Sistemdeki öğrencilerin kullanıcı rollerini düzenleyebilirsin.</p>
+                    <a asp-controller="RolYonetim" asp-action="Index" class="btn btn-secondary btn-sm">Rolleri Düzenle</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <strong>Son Başvurular</strong>
+        <a asp-controller="Kayit" asp-action="Index" class="float-end">Tümünü Gör</a>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.SonBasvurular.Any())
+        {
+            <table class="table table-bordered table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Öğrenci</th>
+                        <th>Ders</th>
+                        <th>AKTS</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.SonBasvurular)
+                    {
+                        <tr>
+                            <td>@item.OgrenciAdi</td>
+                            <td>@item.Ders?.DersKodu - @item.Ders?.DersAdi</td>
+                            <td>@item.Ders?.Kredi</td>
+                            <td>@item.KayitTarihi.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (item.Durum?.DurumAdi == "Onaylandı")
+                                {
+                                    <span class="badge bg-success">Onaylandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">@(item.Durum?.DurumAdi ?? "Beklemede")</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="p-3 text-muted mb-0">Henüz kayıtlı başvuru yok.</p>
+        }
+    </div>
+</div>

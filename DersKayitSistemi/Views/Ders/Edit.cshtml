@@ -1,0 +1,48 @@
+﻿@model DersKayitSistemi.Models.Ders
+
+@{
+    ViewData["Title"] = "Ders Düzenle";
+}   
+
+<h2>Ders Düzenle</h2>
+<hr />
+
+
+<div class="row"
+    <div class="col-md-5">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="DersKodu" class="form-label">Ders Kodu</label>
+                <input asp-for="DersKodu" class="form-control" />
+                <span asp-validation-for="DersKodu" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DersAdi" class="form-label">Ders Adı</label>
+                <input asp-for="DersAdi" class="form-control" />
+                <span asp-validation-for="DersAdi" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Kredi" class="form-label">Kredi</label>
+                <input asp-for="Kredi" class="form-control" />
+                <span asp-validation-for="Kredi" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Kontenjan" class="form-label">Kontenjan</label>
+                <input asp-for="Kontenjan" class="form-control" />
+                <span asp-validation-for="Kontenjan" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DersTurId" class="form-label">Ders Türü</label>
+                <select asp-for="DersTurId" class="form-select" asp-items="ViewBag.DersTurId"></select>
+                <span asp-validation-for="DersTurId" class="text-danger"></span>  
+            </div>
+            <div class="mb-3">
+                <label asp-for="DonemId" class="form-label">Dönem</label>
+                <select asp-for="DonemId" class="form-select" asp-items="ViewBag.DonemId"></select>
+                <span asp-validation-for="DonemId" class="text-danger"></span>
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+        </form> 
+        </div>
+</div>

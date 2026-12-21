@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="alert alert-danger mt-4">
+ <h4>Erişim Engellendi</h4>
+ <p>Bu işlemi gerçekleştirmek için gerekli yetkiye sahip değilsiniz.</p>
+ <a asp-controller="Anasayfa" asp-action="Index" class="btn btn-primary">Ana Sayfaya Dön</a>
+ <a asp-controller="Hesap" asp-action="Giris" class="btn btn-secondary">Farklı Hesapla Giriş Yap</a>
+</div>

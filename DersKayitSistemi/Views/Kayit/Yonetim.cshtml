@@ -1,0 +1,136 @@
+﻿@model IEnumerable<DersKayitSistemi.Models.DersKayit>
+@{
+    ViewData["Title"] = "Ders Kayıt Onay Ve Durum Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h3 class="mb-0">Ders Kayıt Başvuruları</h3>
+
+    <div class="d-flex gap-2">
+        <a asp-action="ExcelIndir"
+           asp-route-durumId="@ViewBag.SeciliDurumId"
+           asp-route-arama="@ViewBag.Arama"
+           asp-route-baslangicTarihi="@ViewBag.BaslangicTarihi"
+           asp-route-bitisTarihi="@ViewBag.BitisTarihi"
+           class="btn btn-success btn-sm">
+            Excel İndir (.xlsx)
+        </a>
+        <a asp-action="PdfIndir"
+           asp-route-durumId="@ViewBag.SeciliDurumId"
+           asp-route-arama="@ViewBag.Arama"
+           asp-route-baslangicTarihi="@ViewBag.BaslangicTarihi"
+           asp-route-bitisTarihi="@ViewBag.BitisTarihi"
+           class="btn btn-danger btn-sm">
+            PDF Raporu İndir (.pdf)
+        </a>
+    </div>
+</div>
+
+<form method="get" asp-action="Yonetim" class="card card-body bg-light mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label mb-1">Arama</label>
+            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Öğrenci, ders adı veya kodu..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label mb-1">Durum</label>
+            <select name="durumId" class="form-select form-select-sm" asp-items="ViewBag.DurumListesi">
+                <option value="">-- Tüm Durumlar --</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label mb-1">Başlangıç Tarihi</label>
+            <input type="date" name="baslangicTarihi" value="@ViewBag.BaslangicTarihi" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label mb-1">Bitiş Tarihi</label>
+            <input type="date" name="bitisTarihi" value="@ViewBag.BitisTarihi" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Filtrele</button>
+            <a asp-action="Yonetim" class="btn btn-outline-secondary btn-sm">Temizle</a>
+        </div>
+    </div>
+</form>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<p class="text-muted mb-2">Toplam <strong>@Model.Count()</strong> kayıt listeleniyor.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">Aradığınız kriterlere uygun kayıt bulunamadı.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Öğrenci Adı</th>
+                <th>Ders Kodu</th>
+                <th>Ders Adı</th>
+                <th>AKTS</th>
+                <th>Başvuru Tarihi</th>
+                <th>Mevcut Durum</th>
+                <th>Belgeler</th>
+                <th style="width: 280px;">Durum Değiştir</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@kayit.OgrenciAdi</td>
+                    <td>@kayit.Ders?.DersKodu</td>
+                    <td>@kayit.Ders?.DersAdi</td>
+                    <td>@kayit.Ders?.Kredi</td>
+                    <td>@kayit.KayitTarihi.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (kayit.Durum != null)
+                        {
+                            <span class="badge @kayit.Durum.RenkSinifi">@kayit.Durum.DurumAdi</span>
+                        }
+                    </td>
+                    <td>
+                        @if (kayit.Belgeler != null && kayit.Belgeler.Any())
+                        {
+                            <ul class="list-unstyled mb-0 small">
+                                @foreach (var belge in kayit.Belgeler)
+                                {
+                                    <li>
+                                        <a href="@belge.DosyaYolu" target="_blank">@belge.OrijinalDosyaAdi</a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">Belge yok</span>
+                        }
+                    </td>
+                    <td>
+                        <form asp-action="DurumGuncelle" method="post" class="d-flex flex-column gap-1">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="kayitId" value="@kayit.Id" />
+                            <div class="d-flex gap-1">
+                                <select name="durumId" class="form-select form-select-sm" asp-items="ViewBag.DurumListesi">
+                                    <option value="@kayit.DurumId" selected>Seçiniz (@kayit.Durum?.DurumAdi)</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Güncelle</button>
+                            </div>
+                            <input type="text" name="aciklama" value="@kayit.Aciklama" class="form-control form-control-sm" placeholder="Varsa açıklama / red sebebi..." />
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
